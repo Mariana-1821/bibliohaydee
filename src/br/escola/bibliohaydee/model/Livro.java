@@ -43,7 +43,16 @@ public class Livro {
         return genero;
     }
 
-    public boolean isDisponibilidade() {
+    public boolean emprestar() {
+        if (!disponibilidade) {
+            return false;
+        }
+
+        disponibilidade = false;
+        return true;
+    }
+
+    public boolean estaDisponivel() {
         return disponibilidade;
     }
 
