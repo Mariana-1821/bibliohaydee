@@ -4,6 +4,7 @@ package br.escola.bibliohaydee.app;
 import br.escola.bibliohaydee.model.Autor;
 import br.escola.bibliohaydee.model.Livro;
 import br.escola.bibliohaydee.model.Usuario;
+import br.escola.bibliohaydee.model.Emprestimo;
 
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -16,6 +17,7 @@ public class Main {
         ArrayList<Autor> autores = new ArrayList<>();
         ArrayList<Livro> livros = new ArrayList<>();
         ArrayList<Usuario> usuarios = new ArrayList<>();
+        ArrayList<Emprestimo> emprestimos = new ArrayList<>();
 
         System.out.println("Digite seu nome:");
         String nome = scanner.nextLine();
@@ -31,19 +33,26 @@ public class Main {
 
         Usuario usuario;
 
-        if (resposta.equalsIgnoreCase("S")) {
-            System.out.println("Digite o limite de empréstimos:");
-            int limite = Integer.parseInt(scanner.nextLine());
+        try {
+            if (resposta.equalsIgnoreCase("S")) {
+                System.out.println("Digite o limite de empréstimos:");
+                int limite = Integer.parseInt(scanner.nextLine());
 
-            usuario = new Usuario(nome, matricula, tipo, limite);
-        } else {
-            usuario = new Usuario(nome, matricula, tipo);
+                usuario = new Usuario(nome, matricula, tipo, limite);
+            } else {
+                usuario = new Usuario(nome, matricula, tipo);
+            }
+
+            usuarios.add(usuario);
+
+            System.out.println(usuario);
+            System.out.println("Usuário cadastrado!");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro no cadastro: " + e.getMessage());
+            scanner.close();
+            return;
         }
-
-        usuarios.add(usuario);
-
-        System.out.println(usuario);
-        System.out.println("Usuário cadastrado!");
 
         cadastrarLivrosTeste(autores, livros);
 
@@ -54,6 +63,7 @@ public class Main {
             System.out.println("1 - Pesquisar livro por título");
             System.out.println("2 - Pesquisar livro por autor");
             System.out.println("3 - Gerar relatório do acervo");
+            System.out.println("4 - Registrar empréstimo");
             System.out.println("0 - Sair");
             System.out.println("Escolha uma opção:");
 
@@ -70,6 +80,10 @@ public class Main {
 
                 case 3:
                     gerarRelatorio(livros);
+                    break;
+
+                case 4:
+                    registrarEmprestimo(livros, usuarios, emprestimos, scanner);
                     break;
 
                 case 0:
@@ -228,6 +242,7 @@ public class Main {
             for (Livro livro : livros) {
 
                 relatorio.append("\nLivro ").append(numero).append("\n");
+
                 relatorio.append("Título: ")
                         .append(livro.getTitulo()).append("\n");
 
@@ -235,7 +250,7 @@ public class Main {
                         .append(livro.getAutor().getNome()).append("\n");
 
                 relatorio.append("Disponibilidade: ")
-                        .append(livro.isDisponibilidade()
+                        .append(livro.estaDisponivel()
                                 ? "Disponível" : "Indisponível")
                         .append("\n");
 
@@ -259,5 +274,64 @@ public class Main {
         }
 
         return null;
+    }
+
+    public static Livro buscarLivro(
+            ArrayList<Livro> livros, String isbn) {
+
+        for (Livro livro : livros) {
+            if (livro.getIsbn().equals(isbn)) {
+                return livro;
+            }
+        }
+
+        return null;
+    }
+
+    private static void registrarEmprestimo(
+            ArrayList<Livro> livros,
+            ArrayList<Usuario> usuarios,
+            ArrayList<Emprestimo> emprestimos,
+            Scanner scanner) {
+
+        System.out.println("Digite o ISBN do livro:");
+        String isbn = scanner.nextLine();
+
+        Livro livro = buscarLivro(livros, isbn);
+
+        if (livro == null) {
+            System.out.println("Livro não encontrado.");
+            return;
+        }
+
+        System.out.println("Digite a matrícula do usuário:");
+        String matricula = scanner.nextLine();
+
+        Usuario usuario = buscarUsuario(usuarios, matricula);
+
+        if (usuario == null) {
+            System.out.println("Usuário não encontrado.");
+            return;
+        }
+
+        if (!usuario.podeEmprestar()) {
+            System.out.println("Usuário atingiu o limite de empréstimos.");
+            System.out.println("Limite: " + usuario.getLimiteEmprestimos());
+            return;
+        }
+
+        if (!livro.emprestar()) {
+            System.out.println("Livro indisponível para empréstimo.");
+            return;
+        }
+
+        usuario.registrarEmprestimo();
+
+        Emprestimo emprestimo = new Emprestimo(livro, usuario);
+
+        emprestimos.add(emprestimo);
+
+        System.out.println("Empréstimo registrado com sucesso!");
+        System.out.println(emprestimo);
     }
 }
