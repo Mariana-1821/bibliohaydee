@@ -25,7 +25,6 @@ public class Usuario {
             );
         }
 
-
         if (limite < 1) {
             throw new IllegalArgumentException(
                     "O limite deve ser maior que zero."
@@ -40,7 +39,6 @@ public class Usuario {
     }
 
     public Usuario(String nome, String matricula, String tipo) {
-
         this(nome, matricula, tipo, LIMITE_PADRAO);
     }
 
@@ -48,6 +46,7 @@ public class Usuario {
         if (nome == null || nome.trim().isEmpty()) {
             return false;
         }
+
         this.nome = nome.trim();
         return true;
     }
@@ -56,10 +55,10 @@ public class Usuario {
         if (limiteemprestimos < 1) {
             return false;
         }
-        this.limiteEmprestimos = limiteEmprestimos;
+
+        this.limiteEmprestimos = limiteemprestimos;
         return true;
     }
-
 
     public String getNome() {
         return nome;
@@ -79,6 +78,14 @@ public class Usuario {
 
     public Integer getEmprestimosAtivos() {
         return emprestimosAtivos;
+    }
+
+    public boolean podeEmprestar() {
+        return emprestimosAtivos < limiteEmprestimos;
+    }
+
+    public void registrarEmprestimo() {
+        emprestimosAtivos++;
     }
 
     @Override
