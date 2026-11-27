@@ -64,10 +64,17 @@ public class Main {
             System.out.println("2 - Pesquisar livro por autor");
             System.out.println("3 - Gerar relatório do acervo");
             System.out.println("4 - Registrar empréstimo");
+            System.out.println("5 - Consultar disponibilidade");
             System.out.println("0 - Sair");
             System.out.println("Escolha uma opção:");
 
-            opcao = Integer.parseInt(scanner.nextLine());
+            try {
+                opcao = Integer.parseInt(scanner.nextLine());
+            } catch (NumberFormatException e) {
+                System.out.println("Digite uma opção numérica válida.");
+                opcao = -1;
+                continue;
+            }
 
             switch (opcao) {
                 case 1:
@@ -84,6 +91,10 @@ public class Main {
 
                 case 4:
                     registrarEmprestimo(livros, usuarios, emprestimos, scanner);
+                    break;
+
+                case 5:
+                    consultarDisponibilidade(livros, scanner);
                     break;
 
                 case 0:
@@ -333,5 +344,28 @@ public class Main {
 
         System.out.println("Empréstimo registrado com sucesso!");
         System.out.println(emprestimo);
+    }
+
+    private static void consultarDisponibilidade(
+            ArrayList<Livro> livros, Scanner scanner) {
+
+        System.out.println("Digite o ISBN do livro:");
+        String isbn = scanner.nextLine();
+
+        Livro livro = buscarLivro(livros, isbn);
+
+        if (livro == null) {
+            System.out.println("Livro não encontrado.");
+            return;
+        }
+
+        System.out.println("\n===== DISPONIBILIDADE DO LIVRO =====");
+        System.out.println("Título: " + livro.getTitulo());
+
+        if (livro.estaDisponivel()) {
+            System.out.println("Status: Disponível para empréstimo.");
+        } else {
+            System.out.println("Status: Livro emprestado.");
+        }
     }
 }
