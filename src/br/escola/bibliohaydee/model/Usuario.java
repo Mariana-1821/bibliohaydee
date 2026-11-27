@@ -88,6 +88,12 @@ public class Usuario {
         emprestimosAtivos++;
     }
 
+    public void registrarDevolucao() {
+        if (emprestimosAtivos > 0) {
+            emprestimosAtivos--;
+        }
+    }
+
     @Override
     public String toString() {
         return "Usuário: " + nome
