@@ -65,6 +65,7 @@ public class Main {
             System.out.println("3 - Gerar relatório do acervo");
             System.out.println("4 - Registrar empréstimo");
             System.out.println("5 - Consultar disponibilidade");
+            System.out.println("6 - Registrar devolução");
             System.out.println("0 - Sair");
             System.out.println("Escolha uma opção:");
 
@@ -95,6 +96,10 @@ public class Main {
 
                 case 5:
                     consultarDisponibilidade(livros, scanner);
+                    break;
+
+                case 6:
+                    registrarDevolucao(emprestimos, scanner);
                     break;
 
                 case 0:
@@ -367,5 +372,34 @@ public class Main {
         } else {
             System.out.println("Status: Livro emprestado.");
         }
+    }
+
+    private static void registrarDevolucao(
+            ArrayList<Emprestimo> emprestimos,
+            Scanner scanner) {
+
+        System.out.println("Digite o ISBN do livro que será devolvido:");
+        String isbn = scanner.nextLine();
+
+        for (Emprestimo emprestimo : emprestimos) {
+
+            if (emprestimo.getLivro().getIsbn().equals(isbn)
+                    && emprestimo.getStatus().equals("ATIVO")) {
+
+                emprestimo.devolver();
+
+                emprestimo.getLivro().devolver();
+
+                emprestimo.getUsuario().registrarDevolucao();
+
+                System.out.println("Devolução registrada com sucesso!");
+                System.out.println(emprestimo);
+
+                return;
+            }
+        }
+
+        System.out.println(
+                "Nenhum empréstimo ativo encontrado para esse ISBN.");
     }
 }
