@@ -56,6 +56,10 @@ public class Livro {
         return disponibilidade;
     }
 
+    public void devolver() {
+        this.disponibilidade = true;
+    }
+
     @Override
     public String toString() {
         return "Livro: " + titulo +
