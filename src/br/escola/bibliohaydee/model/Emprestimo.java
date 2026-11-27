@@ -53,6 +53,13 @@ public class Emprestimo {
         return status;
     }
 
+    public void devolver() {
+        if (status.equals("ATIVO")) {
+            this.dataDevolucaoEfetiva = LocalDate.now();
+            this.status = "DEVOLVIDO";
+        }
+    }
+
     @Override
     public String toString() {
         return "Dados do empréstimo" +
